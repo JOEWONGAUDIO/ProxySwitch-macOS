@@ -88,7 +88,9 @@
     "为指定网段选择网关，其他流量保持不变。": "This route applies only to the specified network.",
     "仅保存配置，不修改已有路由。": "Only the profile will be saved. Existing routes stay unchanged.",
     "按住 ⌘ 可多选": "⌘-click to select multiple",
-    "已选择": "Selected"
+    "已选择": "Selected",
+    "例如": "e.g.",
+    "如果另一台路由器通过 WAN 口接入当前局域网，请填写你为该 WAN 口手动设置的 IP 地址。": "If the other router connects to your local network through its WAN port, enter the IP address you manually assigned to that port."
   },
   "ja": {
     "设置": "設定",
@@ -179,7 +181,9 @@
     "为指定网段选择网关，其他流量保持不变。": "このネットワークのゲートウェイを指定します。他の通信には影響しません。",
     "仅保存配置，不修改已有路由。": "設定のみ保存します。既存のルートは変更されません。",
     "按住 ⌘ 可多选": "⌘ クリックで複数選択",
-    "已选择": "選択数"
+    "已选择": "選択数",
+    "例如": "例",
+    "如果另一台路由器通过 WAN 口接入当前局域网，请填写你为该 WAN 口手动设置的 IP 地址。": "もう一方のルーターの WAN ポートが現在の LAN に接続されている場合は、そのポートに手動で設定した IP アドレスを入力してください。"
   },
   "es": {
     "设置": "Configuración",
@@ -270,7 +274,9 @@
     "为指定网段选择网关，其他流量保持不变。": "Elige una puerta de enlace para esta red. El resto del tráfico no cambia.",
     "仅保存配置，不修改已有路由。": "Solo se guardará el perfil. Las rutas existentes se mantienen.",
     "按住 ⌘ 可多选": "⌘ + clic para selección múltiple",
-    "已选择": "Selección"
+    "已选择": "Selección",
+    "例如": "p. ej.",
+    "如果另一台路由器通过 WAN 口接入当前局域网，请填写你为该 WAN 口手动设置的 IP 地址。": "Si el otro router se conecta a tu red local por el puerto WAN, introduce la dirección IP que asignaste manualmente a ese puerto."
   },
   "fr": {
     "设置": "Réglages",
@@ -361,7 +367,9 @@
     "为指定网段选择网关，其他流量保持不变。": "Choisissez la passerelle de ce réseau. Le reste du trafic demeure inchangé.",
     "仅保存配置，不修改已有路由。": "Seul le profil sera enregistré. Les routes existantes seront conservées.",
     "按住 ⌘ 可多选": "⌘ + clic pour sélectionner plusieurs lignes",
-    "已选择": "Sélection"
+    "已选择": "Sélection",
+    "例如": "p. ex.",
+    "如果另一台路由器通过 WAN 口接入当前局域网，请填写你为该 WAN 口手动设置的 IP 地址。": "Si l’autre routeur est relié à votre réseau local par son port WAN, saisissez l’adresse IP que vous avez attribuée manuellement à ce port."
   },
   "de": {
     "设置": "Einstellungen",
@@ -452,7 +460,9 @@
     "为指定网段选择网关，其他流量保持不变。": "Wähle ein Gateway für dieses Netz. Der übrige Datenverkehr bleibt unverändert.",
     "仅保存配置，不修改已有路由。": "Nur das Profil wird gesichert. Bestehende Routen bleiben erhalten.",
     "按住 ⌘ 可多选": "⌘-Klick für Mehrfachauswahl",
-    "已选择": "Ausgewählt"
+    "已选择": "Ausgewählt",
+    "例如": "z. B.",
+    "如果另一台路由器通过 WAN 口接入当前局域网，请填写你为该 WAN 口手动设置的 IP 地址。": "Wenn der andere Router über seinen WAN-Port mit deinem lokalen Netzwerk verbunden ist, gib die IP-Adresse ein, die du diesem Port manuell zugewiesen hast."
   },
   "pt": {
     "设置": "Configurações",
@@ -543,7 +553,9 @@
     "为指定网段选择网关，其他流量保持不变。": "Escolha um gateway para esta rede. O restante do tráfego não muda.",
     "仅保存配置，不修改已有路由。": "Apenas o perfil será salvo. As rotas existentes serão preservadas.",
     "按住 ⌘ 可多选": "⌘ + clique para selecionar várias",
-    "已选择": "Selecionadas"
+    "已选择": "Selecionadas",
+    "例如": "Ex.",
+    "如果另一台路由器通过 WAN 口接入当前局域网，请填写你为该 WAN 口手动设置的 IP 地址。": "Se o outro roteador estiver conectado à sua rede local pela porta WAN, insira o endereço IP que você atribuiu manualmente a essa porta."
   },
   "it": {
     "设置": "Impostazioni",
@@ -634,7 +646,9 @@
     "为指定网段选择网关，其他流量保持不变。": "Scegli un gateway per questa rete. Il resto del traffico rimane invariato.",
     "仅保存配置，不修改已有路由。": "Verrà salvato solo il profilo. Le route esistenti rimarranno invariate.",
     "按住 ⌘ 可多选": "⌘ + clic per selezione multipla",
-    "已选择": "Selezione"
+    "已选择": "Selezione",
+    "例如": "Es.",
+    "如果另一台路由器通过 WAN 口接入当前局域网，请填写你为该 WAN 口手动设置的 IP 地址。": "Se l’altro router è collegato alla rete locale tramite la porta WAN, inserisci l’indirizzo IP che hai assegnato manualmente a quella porta."
   },
   "ru": {
     "设置": "Настройки",
@@ -725,7 +739,9 @@
     "为指定网段选择网关，其他流量保持不变。": "Выберите шлюз для этой сети. Остальной трафик не изменится.",
     "仅保存配置，不修改已有路由。": "Сохранится только профиль. Существующие маршруты не изменятся.",
     "按住 ⌘ 可多选": "⌘ + щелчок для выбора нескольких",
-    "已选择": "Выбрано"
+    "已选择": "Выбрано",
+    "例如": "Например,",
+    "如果另一台路由器通过 WAN 口接入当前局域网，请填写你为该 WAN 口手动设置的 IP 地址。": "Если другой маршрутизатор подключён к вашей локальной сети через порт WAN, введите IP-адрес, который вы вручную назначили этому порту."
   },
   "ko": {
     "设置": "설정",
@@ -816,7 +832,9 @@
     "为指定网段选择网关，其他流量保持不变。": "이 네트워크의 게이트웨이를 선택하세요. 다른 트래픽은 변경되지 않습니다.",
     "仅保存配置，不修改已有路由。": "설정만 저장합니다. 기존 경로는 변경되지 않습니다.",
     "按住 ⌘ 可多选": "⌘를 누른 채 클릭하여 여러 개 선택",
-    "已选择": "선택됨"
+    "已选择": "선택됨",
+    "例如": "예시",
+    "如果另一台路由器通过 WAN 口接入当前局域网，请填写你为该 WAN 口手动设置的 IP 地址。": "다른 라우터가 WAN 포트를 통해 현재 로컬 네트워크에 연결된 경우, 해당 WAN 포트에 수동으로 설정한 IP 주소를 입력하세요."
   },
   "id": {
     "设置": "Pengaturan",
@@ -907,7 +925,9 @@
     "为指定网段选择网关，其他流量保持不变。": "Pilih gerbang untuk jaringan ini. Lalu lintas lain tidak berubah.",
     "仅保存配置，不修改已有路由。": "Hanya profil yang disimpan. Rute yang ada tetap sama.",
     "按住 ⌘ 可多选": "⌘ + klik untuk memilih beberapa",
-    "已选择": "Dipilih"
+    "已选择": "Dipilih",
+    "例如": "Misalnya",
+    "如果另一台路由器通过 WAN 口接入当前局域网，请填写你为该 WAN 口手动设置的 IP 地址。": "Jika router lain terhubung ke jaringan lokal Anda melalui port WAN, masukkan alamat IP yang Anda tetapkan secara manual untuk port tersebut."
   },
   "tr": {
     "设置": "Ayarlar",
@@ -998,7 +1018,9 @@
     "为指定网段选择网关，其他流量保持不变。": "Bu ağ için bir ağ geçidi seçin. Diğer trafik değişmez.",
     "仅保存配置，不修改已有路由。": "Yalnızca profil kaydedilir. Mevcut rotalar değişmez.",
     "按住 ⌘ 可多选": "Çoklu seçim için ⌘ ile tıklayın",
-    "已选择": "Seçilen"
+    "已选择": "Seçilen",
+    "例如": "Ör.",
+    "如果另一台路由器通过 WAN 口接入当前局域网，请填写你为该 WAN 口手动设置的 IP 地址。": "Diğer yönlendirici yerel ağınıza WAN bağlantı noktası üzerinden bağlıysa bu bağlantı noktasına elle atadığınız IP adresini girin."
   },
   "vi": {
     "设置": "Cài đặt",
@@ -1089,6 +1111,8 @@
     "为指定网段选择网关，其他流量保持不变。": "Chọn cổng cho mạng này. Lưu lượng khác không thay đổi.",
     "仅保存配置，不修改已有路由。": "Chỉ lưu cấu hình. Các tuyến hiện tại được giữ nguyên.",
     "按住 ⌘ 可多选": "⌘ + nhấp để chọn nhiều dòng",
-    "已选择": "Đã chọn"
+    "已选择": "Đã chọn",
+    "例如": "Ví dụ",
+    "如果另一台路由器通过 WAN 口接入当前局域网，请填写你为该 WAN 口手动设置的 IP 地址。": "Nếu bộ định tuyến kia kết nối với mạng cục bộ hiện tại qua cổng WAN, hãy nhập địa chỉ IP bạn đã đặt thủ công cho cổng đó."
   }
 }

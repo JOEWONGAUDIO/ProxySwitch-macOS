@@ -77,10 +77,11 @@ struct RouteEditor: View {
                 HStack(alignment: .top, spacing: 14) {
                     VStack(alignment: .leading, spacing: 5) {
                         Text(tr("目标网段")).font(.headline)
-                        TextField("IPv4", text: Binding(get: { draft.network }, set: { value in
+                        TextField(tr("目标网段"), text: Binding(get: { draft.network }, set: { value in
                             draft.setNetwork(value)
                             if value.hasSuffix("/") { focus = .prefix }
-                        })).focused($focus, equals: .network).accessibilityLabel(tr("目标网段"))
+                        }), prompt: Text(tr("例如") + " 192.168.27.0"))
+                            .focused($focus, equals: .network)
                     }
                     VStack(alignment: .leading, spacing: 5) {
                         Text(tr("前缀长度")).font(.headline)
@@ -96,8 +97,11 @@ struct RouteEditor: View {
                 }
                 VStack(alignment: .leading, spacing: 5) {
                     Text(tr("网关")).font(.headline)
-                    TextField("IPv4", text: $draft.gateway)
-                        .focused($focus, equals: .gateway).accessibilityLabel(tr("网关"))
+                    TextField(tr("网关"), text: $draft.gateway, prompt: Text(tr("例如") + " 192.168.1.2"))
+                        .focused($focus, equals: .gateway)
+                    Text(tr("如果另一台路由器通过 WAN 口接入当前局域网，请填写你为该 WAN 口手动设置的 IP 地址。"))
+                        .font(.callout).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .textFieldStyle(.roundedBorder).controlSize(.large)

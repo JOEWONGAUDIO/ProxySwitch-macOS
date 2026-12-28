@@ -46,6 +46,7 @@ private func validation() throws {
 
 private func editor() throws {
     var draft = RouteDraft()
+    precondition(draft.network.isEmpty && draft.gateway.isEmpty && draft.rule == nil)
     draft.setNetwork("")
     precondition(draft.rule == nil)
     draft.setNetwork("  192.168.27.0/24  ")
