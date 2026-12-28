@@ -75,12 +75,12 @@ struct RouteView: View {
             .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(.quaternary) }
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 16) {
-                    Label(tr("提醒恢复"), systemImage: "clock.arrow.circlepath").font(.headline)
-                    Toggle(tr("启动时"), isOn: preference(\.onLaunch))
-                    Toggle(tr("唤醒后"), isOn: preference(\.onWake))
+                    Label(tr("何时检查路由"), systemImage: "clock.arrow.circlepath").font(.headline)
+                    Toggle(tr("应用启动时"), isOn: preference(\.onLaunch))
+                    Toggle(tr("Mac 唤醒后"), isOn: preference(\.onWake))
                     Toggle(tr("网络变化后"), isOn: preference(\.onNetwork))
                 }.fixedSize(horizontal: false, vertical: true)
-                Text(tr("恢复需要手动确认和系统授权。外部路由不会被修改。"))
+                Text(tr("如果之前启用的路由丢失，应用会提醒你手动恢复。恢复时需要系统授权。"))
                     .font(.callout).foregroundStyle(.secondary)
             }.padding(.horizontal, 4)
         }
