@@ -23,7 +23,7 @@ for architecture in "${architectures[@]}"; do
   app="$PWD/build/native/macos/$architecture/Proxy Switch.app"
   mkdir -p "$app/Contents/"{MacOS,Resources}
   xcrun swiftc -parse-as-library -O -target "$architecture-apple-macosx13.0" \
-    native/macos/main.swift -o "$app/Contents/MacOS/ProxySwitch"
+    native/macos/*.swift -o "$app/Contents/MacOS/ProxySwitch"
   cp native/{strings,languages}.json "$app/Contents/Resources/"
   cp assets/images/proxy_switch_logo.png "$app/Contents/Resources/logo.png"
   cp assets/tray/*Template.png "$tmp/AppIcon.icns" "$app/Contents/Resources/"

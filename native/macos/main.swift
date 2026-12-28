@@ -32,9 +32,9 @@ private final class Translation: @unchecked Sendable {
 }
 
 private let translation = Translation()
-private func tr(_ key: String) -> String { translation.text(key) }
+func tr(_ key: String) -> String { translation.text(key) }
 
-private struct WindowMaterial: NSViewRepresentable {
+struct WindowMaterial: NSViewRepresentable {
     final class Backdrop: NSView {
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
@@ -118,7 +118,7 @@ struct Failure: LocalizedError {
     let message: String
     var errorDescription: String? { message }
 }
-enum Network {
+enum SystemCommand {
     static func run(_ executable: String, _ args: [String], sensitive: Bool = false) throws -> String {
         let process = Process()
         let pipe = Pipe()
@@ -141,7 +141,9 @@ enum Network {
         }
         return message
     }
+}
 
+enum Network {
     static func endpointArguments(_ profile: Profile, command: String, service: String) throws -> [String] {
         let host = profile.host.trimmingCharacters(in: .whitespacesAndNewlines)
         var address = in_addr()
@@ -194,7 +196,7 @@ enum Network {
         let device = SCNetworkServiceGetInterface(service).flatMap {
             SCNetworkInterfaceGetBSDName($0) as String?
         } ?? global["PrimaryInterface"] as? String
-        let order = try run(executable, ["-listnetworkserviceorder"])
+        let order = try SystemCommand.run(executable, ["-listnetworkserviceorder"])
         guard let name = commandServiceName(displayName: displayName, device: device, order: order) else {
             throw Failure(message: tr("找不到当前联网的网络服务。") + " [\(displayName)]")
         }
@@ -218,7 +220,7 @@ enum Network {
         func turnOff(_ command: String, key: String) throws {
             if isOff(key) { return }
             do {
-                _ = try run(executable, [command, name, "off"])
+                _ = try SystemCommand.run(executable, [command, name, "off"])
             } catch {
                 guard isOff(key) else { throw error }
             }
@@ -227,11 +229,11 @@ enum Network {
         try turnOff("-setautoproxystate", key: "ProxyAutoConfigEnable")
         try turnOff("-setproxyautodiscovery", key: "ProxyAutoDiscoveryEnable")
         for mode in ["-setftpproxystate", "-setgopherproxystate", "-setstreamingproxystate"] {
-            _ = try? run(executable, [mode, name, "off"])
+            _ = try? SystemCommand.run(executable, [mode, name, "off"])
         }
         for (key, arguments) in endpoints {
-            _ = try run(executable, arguments, sensitive: profile?.authenticationEnabled == true)
-            _ = try run(executable, ["-set" + key + "state", name, "on"])
+            _ = try SystemCommand.run(executable, arguments, sensitive: profile?.authenticationEnabled == true)
+            _ = try SystemCommand.run(executable, ["-set" + key + "state", name, "on"])
         }
         for (label, key, enabled) in (profile ?? Profile()).protocols where profile == nil || !enabled {
             try turnOff("-set" + key + "state", key: label + "Enable")
@@ -315,6 +317,7 @@ enum Network {
 }
 
 struct MainView: View {
+    let routes: RouteModel
     @ObservedObject var model: Model
     @State private var editor: Profile?
     @State private var settings = false
@@ -458,6 +461,7 @@ struct MainView: View {
     }
     var actions: some View {
         HStack {
+            RouteButton(routes: routes).id(model.store.settings?.language)
             Button(tr("设置")) {
                 selectedLanguage = model.store.settings?.language ?? "system"
                 settings = true
@@ -541,8 +545,12 @@ struct Editor: View {
     }
 }
 
-@main struct ProxySwitch: App {
+#if !ROUTE_TESTS
+@main
+#endif
+struct ProxySwitch: App {
     @StateObject private var model = Model()
+    @StateObject private var routes = RouteModel()
     @State private var didStart = false
     static func trayImage(_ image: NSImage) -> NSImage {
         image.isTemplate = true
@@ -551,7 +559,7 @@ struct Editor: View {
     }
     var body: some Scene {
         Window("Proxy Switch", id: "main") {
-            MainView(model: model)
+            MainView(routes: routes, model: model)
                 .preferredColorScheme(model.store.settings?.appearance == "dark" ? .dark :
                                      model.store.settings?.appearance == "light" ? .light : nil)
                 .onAppear {
@@ -562,8 +570,14 @@ struct Editor: View {
                 }
             }
         }.windowStyle(.hiddenTitleBar).defaultSize(width: 760, height: 520)
+        Window(tr("静态路由"), id: "routes") {
+            RouteView(model: routes)
+                .id(model.store.settings?.language)
+                .preferredColorScheme(model.store.settings?.appearance == "dark" ? .dark :
+                                     model.store.settings?.appearance == "light" ? .light : nil)
+        }.defaultSize(width: 740, height: 460)
         MenuBarExtra {
-            Tray(model: model)
+            Tray(routes: routes, model: model)
         } label: {
             if let url = Bundle.main.url(forResource: model.enabled ? "tray_proxy_enabledTemplate" : "tray_no_proxyTemplate",
                                         withExtension: "png"), let image = NSImage(contentsOf: url) {
@@ -575,6 +589,7 @@ struct Editor: View {
     }
 }
 struct Tray: View {
+    let routes: RouteModel
     @ObservedObject var model: Model
     @Environment(\.openWindow) private var openWindow
     var body: some View {
@@ -587,6 +602,7 @@ struct Tray: View {
             }
         }.disabled(model.busy)
         Divider()
+        RouteButton(routes: routes).id(model.store.settings?.language)
         Button(tr("打开主界面")) {
             model.explicitlyOpened = true
             if let window = NSApp.windows.first(where: { $0.title == "Proxy Switch" && $0.isMiniaturized }) {
