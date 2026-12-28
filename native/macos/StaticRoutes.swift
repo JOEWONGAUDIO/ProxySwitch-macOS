@@ -2,6 +2,7 @@ import Foundation
 
 /// Only canonical, validated numbers can reach the privileged command.
 struct RouteRule: Codable, Hashable, Identifiable {
+    let name: String?
     let destination: String
     let gateway: String
     var id: String { destination }
@@ -19,7 +20,7 @@ struct RouteRule: Codable, Hashable, Identifiable {
         return value
     }
 
-    init(destination: String, gateway: String) throws {
+    init(destination: String, gateway: String, name: String? = nil) throws {
         let parts = destination.split(separator: "/", omittingEmptySubsequences: false)
         guard parts.count == 2, let network = Self.ipv4(String(parts[0])),
               let prefix = Int(parts[1]), (1...32).contains(prefix), String(prefix) == parts[1],
@@ -27,15 +28,18 @@ struct RouteRule: Codable, Hashable, Identifiable {
               let nextHop = Self.ipv4(gateway), nextHop != network else {
             throw Failure(message: tr("请输入对齐的 IPv4 网段（/1–/32）和有效网关。"))
         }
+        let label = name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        self.name = label.isEmpty ? nil : label
         self.destination = destination
         self.gateway = gateway
     }
 
-    private enum CodingKeys: CodingKey { case destination, gateway }
+    private enum CodingKeys: CodingKey { case destination, gateway, name }
     init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         try self.init(destination: values.decode(String.self, forKey: .destination),
-                      gateway: values.decode(String.self, forKey: .gateway))
+                      gateway: values.decode(String.self, forKey: .gateway),
+                      name: values.decodeIfPresent(String.self, forKey: .name))
     }
 
     var host: Bool { destination.hasSuffix("/32") }

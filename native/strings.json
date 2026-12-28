@@ -78,7 +78,17 @@
     "请先停用路由。": "Disable the route first.",
     "目标网段重复。": "Duplicate destination.",
     "无法读取路由表。": "Could not read the routing table.",
-    "请输入对齐的 IPv4 网段（/1–/32）和有效网关。": "Enter an aligned IPv4 network (/1–/32) and a valid gateway."
+    "请输入对齐的 IPv4 网段（/1–/32）和有效网关。": "Enter an aligned IPv4 network (/1–/32) and a valid gateway.",
+    "编辑路由": "Edit Route",
+    "路由名称（选填）": "Route name (optional)",
+    "前缀长度": "Prefix length",
+    "子网掩码": "Subnet mask",
+    "保存": "Save",
+    "保存并启用": "Save and Enable",
+    "为指定网段选择网关，其他流量保持不变。": "This route applies only to the specified network.",
+    "仅保存配置，不修改已有路由。": "Only the profile will be saved. Existing routes stay unchanged.",
+    "按住 ⌘ 可多选": "⌘-click to select multiple",
+    "已选择": "Selected"
   },
   "ja": {
     "设置": "設定",
@@ -159,7 +169,17 @@
     "请先停用路由。": "先にルートを無効にしてください。",
     "目标网段重复。": "宛先が重複しています。",
     "无法读取路由表。": "ルーティングテーブルを読み込めません。",
-    "请输入对齐的 IPv4 网段（/1–/32）和有效网关。": "ホスト部がゼロの IPv4 ネットワーク（/1～/32）と有効なゲートウェイを入力してください。"
+    "请输入对齐的 IPv4 网段（/1–/32）和有效网关。": "ホスト部がゼロの IPv4 ネットワーク（/1～/32）と有効なゲートウェイを入力してください。",
+    "编辑路由": "ルートを編集",
+    "路由名称（选填）": "ルート名（任意）",
+    "前缀长度": "プレフィックス長",
+    "子网掩码": "サブネットマスク",
+    "保存": "保存",
+    "保存并启用": "保存して有効にする",
+    "为指定网段选择网关，其他流量保持不变。": "このネットワークのゲートウェイを指定します。他の通信には影響しません。",
+    "仅保存配置，不修改已有路由。": "設定のみ保存します。既存のルートは変更されません。",
+    "按住 ⌘ 可多选": "⌘ クリックで複数選択",
+    "已选择": "選択数"
   },
   "es": {
     "设置": "Configuración",
@@ -240,7 +260,17 @@
     "请先停用路由。": "Desactiva primero la ruta.",
     "目标网段重复。": "Destino duplicado.",
     "无法读取路由表。": "No se pudo leer la tabla de rutas.",
-    "请输入对齐的 IPv4 网段（/1–/32）和有效网关。": "Introduce una red IPv4 alineada (/1–/32) y una puerta de enlace válida."
+    "请输入对齐的 IPv4 网段（/1–/32）和有效网关。": "Introduce una red IPv4 alineada (/1–/32) y una puerta de enlace válida.",
+    "编辑路由": "Editar ruta",
+    "路由名称（选填）": "Nombre de ruta (opcional)",
+    "前缀长度": "Longitud de prefijo",
+    "子网掩码": "Máscara de subred",
+    "保存": "Guardar",
+    "保存并启用": "Guardar y activar",
+    "为指定网段选择网关，其他流量保持不变。": "Elige una puerta de enlace para esta red. El resto del tráfico no cambia.",
+    "仅保存配置，不修改已有路由。": "Solo se guardará el perfil. Las rutas existentes se mantienen.",
+    "按住 ⌘ 可多选": "⌘ + clic para selección múltiple",
+    "已选择": "Selección"
   },
   "fr": {
     "设置": "Réglages",
@@ -321,7 +351,17 @@
     "请先停用路由。": "Désactivez d’abord la route.",
     "目标网段重复。": "Destination en double.",
     "无法读取路由表。": "Lecture de la table de routage impossible.",
-    "请输入对齐的 IPv4 网段（/1–/32）和有效网关。": "Saisissez un réseau IPv4 aligné (/1–/32) et une passerelle valide."
+    "请输入对齐的 IPv4 网段（/1–/32）和有效网关。": "Saisissez un réseau IPv4 aligné (/1–/32) et une passerelle valide.",
+    "编辑路由": "Modifier la route",
+    "路由名称（选填）": "Nom de la route (facultatif)",
+    "前缀长度": "Longueur du préfixe",
+    "子网掩码": "Masque de sous-réseau",
+    "保存": "Enregistrer",
+    "保存并启用": "Enregistrer et activer",
+    "为指定网段选择网关，其他流量保持不变。": "Choisissez la passerelle de ce réseau. Le reste du trafic demeure inchangé.",
+    "仅保存配置，不修改已有路由。": "Seul le profil sera enregistré. Les routes existantes seront conservées.",
+    "按住 ⌘ 可多选": "⌘ + clic pour sélectionner plusieurs lignes",
+    "已选择": "Sélection"
   },
   "de": {
     "设置": "Einstellungen",
@@ -402,7 +442,17 @@
     "请先停用路由。": "Deaktiviere zuerst die Route.",
     "目标网段重复。": "Doppeltes Ziel.",
     "无法读取路由表。": "Routingtabelle konnte nicht gelesen werden.",
-    "请输入对齐的 IPv4 网段（/1–/32）和有效网关。": "Gib eine IPv4-Netzadresse (/1–/32) und ein gültiges Gateway ein."
+    "请输入对齐的 IPv4 网段（/1–/32）和有效网关。": "Gib eine IPv4-Netzadresse (/1–/32) und ein gültiges Gateway ein.",
+    "编辑路由": "Route bearbeiten",
+    "路由名称（选填）": "Routenname (optional)",
+    "前缀长度": "Präfixlänge",
+    "子网掩码": "Subnetzmaske",
+    "保存": "Sichern",
+    "保存并启用": "Sichern und aktivieren",
+    "为指定网段选择网关，其他流量保持不变。": "Wähle ein Gateway für dieses Netz. Der übrige Datenverkehr bleibt unverändert.",
+    "仅保存配置，不修改已有路由。": "Nur das Profil wird gesichert. Bestehende Routen bleiben erhalten.",
+    "按住 ⌘ 可多选": "⌘-Klick für Mehrfachauswahl",
+    "已选择": "Ausgewählt"
   },
   "pt": {
     "设置": "Configurações",
@@ -483,7 +533,17 @@
     "请先停用路由。": "Desative a rota primeiro.",
     "目标网段重复。": "Destino duplicado.",
     "无法读取路由表。": "Não foi possível ler a tabela de rotas.",
-    "请输入对齐的 IPv4 网段（/1–/32）和有效网关。": "Insira uma rede IPv4 alinhada (/1–/32) e um gateway válido."
+    "请输入对齐的 IPv4 网段（/1–/32）和有效网关。": "Insira uma rede IPv4 alinhada (/1–/32) e um gateway válido.",
+    "编辑路由": "Editar rota",
+    "路由名称（选填）": "Nome da rota (opcional)",
+    "前缀长度": "Comprimento do prefixo",
+    "子网掩码": "Máscara de sub-rede",
+    "保存": "Salvar",
+    "保存并启用": "Salvar e ativar",
+    "为指定网段选择网关，其他流量保持不变。": "Escolha um gateway para esta rede. O restante do tráfego não muda.",
+    "仅保存配置，不修改已有路由。": "Apenas o perfil será salvo. As rotas existentes serão preservadas.",
+    "按住 ⌘ 可多选": "⌘ + clique para selecionar várias",
+    "已选择": "Selecionadas"
   },
   "it": {
     "设置": "Impostazioni",
@@ -564,7 +624,17 @@
     "请先停用路由。": "Disattiva prima la route.",
     "目标网段重复。": "Destinazione duplicata.",
     "无法读取路由表。": "Impossibile leggere la tabella di routing.",
-    "请输入对齐的 IPv4 网段（/1–/32）和有效网关。": "Inserisci una rete IPv4 allineata (/1–/32) e un gateway valido."
+    "请输入对齐的 IPv4 网段（/1–/32）和有效网关。": "Inserisci una rete IPv4 allineata (/1–/32) e un gateway valido.",
+    "编辑路由": "Modifica route",
+    "路由名称（选填）": "Nome route (facoltativo)",
+    "前缀长度": "Lunghezza prefisso",
+    "子网掩码": "Maschera di sottorete",
+    "保存": "Salva",
+    "保存并启用": "Salva e attiva",
+    "为指定网段选择网关，其他流量保持不变。": "Scegli un gateway per questa rete. Il resto del traffico rimane invariato.",
+    "仅保存配置，不修改已有路由。": "Verrà salvato solo il profilo. Le route esistenti rimarranno invariate.",
+    "按住 ⌘ 可多选": "⌘ + clic per selezione multipla",
+    "已选择": "Selezione"
   },
   "ru": {
     "设置": "Настройки",
@@ -645,7 +715,17 @@
     "请先停用路由。": "Сначала отключите маршрут.",
     "目标网段重复。": "Назначение уже существует.",
     "无法读取路由表。": "Не удалось прочитать таблицу маршрутизации.",
-    "请输入对齐的 IPv4 网段（/1–/32）和有效网关。": "Укажите адрес сети IPv4 (/1–/32) и допустимый шлюз."
+    "请输入对齐的 IPv4 网段（/1–/32）和有效网关。": "Укажите адрес сети IPv4 (/1–/32) и допустимый шлюз.",
+    "编辑路由": "Изменить маршрут",
+    "路由名称（选填）": "Имя маршрута (необязательно)",
+    "前缀长度": "Длина префикса",
+    "子网掩码": "Маска подсети",
+    "保存": "Сохранить",
+    "保存并启用": "Сохранить и включить",
+    "为指定网段选择网关，其他流量保持不变。": "Выберите шлюз для этой сети. Остальной трафик не изменится.",
+    "仅保存配置，不修改已有路由。": "Сохранится только профиль. Существующие маршруты не изменятся.",
+    "按住 ⌘ 可多选": "⌘ + щелчок для выбора нескольких",
+    "已选择": "Выбрано"
   },
   "ko": {
     "设置": "설정",
@@ -726,7 +806,17 @@
     "请先停用路由。": "먼저 경로를 비활성화하세요.",
     "目标网段重复。": "대상이 중복됩니다.",
     "无法读取路由表。": "라우팅 테이블을 읽을 수 없습니다.",
-    "请输入对齐的 IPv4 网段（/1–/32）和有效网关。": "올바른 IPv4 네트워크 주소(/1–/32)와 게이트웨이를 입력하세요."
+    "请输入对齐的 IPv4 网段（/1–/32）和有效网关。": "올바른 IPv4 네트워크 주소(/1–/32)와 게이트웨이를 입력하세요.",
+    "编辑路由": "경로 편집",
+    "路由名称（选填）": "경로 이름(선택 사항)",
+    "前缀长度": "접두사 길이",
+    "子网掩码": "서브넷 마스크",
+    "保存": "저장",
+    "保存并启用": "저장 및 활성화",
+    "为指定网段选择网关，其他流量保持不变。": "이 네트워크의 게이트웨이를 선택하세요. 다른 트래픽은 변경되지 않습니다.",
+    "仅保存配置，不修改已有路由。": "설정만 저장합니다. 기존 경로는 변경되지 않습니다.",
+    "按住 ⌘ 可多选": "⌘를 누른 채 클릭하여 여러 개 선택",
+    "已选择": "선택됨"
   },
   "id": {
     "设置": "Pengaturan",
@@ -807,7 +897,17 @@
     "请先停用路由。": "Nonaktifkan rute dahulu.",
     "目标网段重复。": "Tujuan duplikat.",
     "无法读取路由表。": "Tabel rute tidak dapat dibaca.",
-    "请输入对齐的 IPv4 网段（/1–/32）和有效网关。": "Masukkan alamat jaringan IPv4 (/1–/32) dan gerbang yang valid."
+    "请输入对齐的 IPv4 网段（/1–/32）和有效网关。": "Masukkan alamat jaringan IPv4 (/1–/32) dan gerbang yang valid.",
+    "编辑路由": "Edit rute",
+    "路由名称（选填）": "Nama rute (opsional)",
+    "前缀长度": "Panjang prefiks",
+    "子网掩码": "Masker subnet",
+    "保存": "Simpan",
+    "保存并启用": "Simpan dan aktifkan",
+    "为指定网段选择网关，其他流量保持不变。": "Pilih gerbang untuk jaringan ini. Lalu lintas lain tidak berubah.",
+    "仅保存配置，不修改已有路由。": "Hanya profil yang disimpan. Rute yang ada tetap sama.",
+    "按住 ⌘ 可多选": "⌘ + klik untuk memilih beberapa",
+    "已选择": "Dipilih"
   },
   "tr": {
     "设置": "Ayarlar",
@@ -888,7 +988,17 @@
     "请先停用路由。": "Önce rotayı devre dışı bırakın.",
     "目标网段重复。": "Yinelenen hedef.",
     "无法读取路由表。": "Yönlendirme tablosu okunamadı.",
-    "请输入对齐的 IPv4 网段（/1–/32）和有效网关。": "Geçerli bir IPv4 ağ adresi (/1–/32) ve ağ geçidi girin."
+    "请输入对齐的 IPv4 网段（/1–/32）和有效网关。": "Geçerli bir IPv4 ağ adresi (/1–/32) ve ağ geçidi girin.",
+    "编辑路由": "Rotayı düzenle",
+    "路由名称（选填）": "Rota adı (isteğe bağlı)",
+    "前缀长度": "Ön ek uzunluğu",
+    "子网掩码": "Alt ağ maskesi",
+    "保存": "Kaydet",
+    "保存并启用": "Kaydet ve etkinleştir",
+    "为指定网段选择网关，其他流量保持不变。": "Bu ağ için bir ağ geçidi seçin. Diğer trafik değişmez.",
+    "仅保存配置，不修改已有路由。": "Yalnızca profil kaydedilir. Mevcut rotalar değişmez.",
+    "按住 ⌘ 可多选": "Çoklu seçim için ⌘ ile tıklayın",
+    "已选择": "Seçilen"
   },
   "vi": {
     "设置": "Cài đặt",
@@ -969,6 +1079,16 @@
     "请先停用路由。": "Hãy tắt tuyến trước.",
     "目标网段重复。": "Đích trùng lặp.",
     "无法读取路由表。": "Không thể đọc bảng định tuyến.",
-    "请输入对齐的 IPv4 网段（/1–/32）和有效网关。": "Nhập địa chỉ mạng IPv4 (/1–/32) và cổng mạng hợp lệ."
+    "请输入对齐的 IPv4 网段（/1–/32）和有效网关。": "Nhập địa chỉ mạng IPv4 (/1–/32) và cổng mạng hợp lệ.",
+    "编辑路由": "Sửa tuyến",
+    "路由名称（选填）": "Tên tuyến (tùy chọn)",
+    "前缀长度": "Độ dài tiền tố",
+    "子网掩码": "Mặt nạ mạng con",
+    "保存": "Lưu",
+    "保存并启用": "Lưu và bật",
+    "为指定网段选择网关，其他流量保持不变。": "Chọn cổng cho mạng này. Lưu lượng khác không thay đổi.",
+    "仅保存配置，不修改已有路由。": "Chỉ lưu cấu hình. Các tuyến hiện tại được giữ nguyên.",
+    "按住 ⌘ 可多选": "⌘ + nhấp để chọn nhiều dòng",
+    "已选择": "Đã chọn"
   }
 }

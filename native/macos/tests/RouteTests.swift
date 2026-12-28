@@ -44,6 +44,32 @@ private func validation() throws {
     print("PASS validation, atomic import, export, legacy proxies")
 }
 
+private func editor() throws {
+    var draft = RouteDraft()
+    draft.setNetwork("")
+    precondition(draft.rule == nil)
+    draft.setNetwork("  192.168.27.0/24  ")
+    draft.gateway = " 192.168.2.2 "
+    precondition(draft.rule == example && draft.mask == "255.255.255.0")
+    draft.setNetwork("0.0.0.0/0")
+    precondition(draft.rule == nil && draft.mask == nil)
+    draft.setNetwork("192.168.27.0/24/8")
+    precondition(draft.rule == nil)
+    draft.setNetwork("192.168.27.42/24")
+    precondition(draft.rule == nil)
+    draft.prefix = "32"
+    precondition(draft.mask == "255.255.255.255")
+    draft.name = "  Lab $(id)  "
+    let named = try JSONEncoder().encode([draft.rule!])
+    var settings = RouteSettings()
+    try settings.merge(named)
+    let saved = settings.routes[0]
+    precondition(saved.rule.name == "Lab $(id)" && RouteDraft(saved.rule).rule == draft.rule)
+    let command = try snapshot().change(saved, enable: true)!.command(index: 0)
+    precondition(!command.contains("Lab") && !command.contains("$(id)"))
+    print("PASS route editor, CIDR paste, mask, optional name and safe command")
+}
+
 private func ownership() throws {
     let saved = SavedRoute(rule: example, wanted: true, createdIn: boot)
     precondition(snapshot().state(saved) == .missing)
@@ -149,6 +175,7 @@ private func commands() throws {
 @main struct RouteTests {
     static func main() async throws {
         try validation()
+        try editor()
         try ownership()
         try commands()
         try await lifecycle()

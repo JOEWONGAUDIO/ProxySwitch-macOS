@@ -4,11 +4,11 @@
 
 <h1 align="center">Proxy Switch for macOS</h1>
 
-Proxy Switch changes your Mac’s system proxy from the main window or menu bar. Save frequently used servers as profiles and switch between them with a click.
+Switch between proxy profiles and manage static IPv4 routes from one native macOS window. Use the menu bar to change proxies or jump to your routes.
 
 ![Proxy Switch for macOS, showing the proxy profile list](docs/screenshots/macos.png)
 
-*Captured on macOS 26.7.3 with example profiles and the desktop wallpaper visible through the window.*
+*Screenshots show the SwiftUI views on macOS 26.7.3 with example profiles and simulated route states.*
 
 ## Features
 
@@ -26,7 +26,20 @@ Choose the **Intel (x86_64)** or **Apple Silicon (arm64)** DMG from the reposito
 
 ## Static routes
 
-Open **Static Routes** in the main window or menu bar. Choose **Add Route**, enter an IPv4 network in CIDR notation and a reachable IPv4 gateway, then save. Use the switch on a row, or select several rows with Command or Shift and click **Enable** or **Disable**. Disable a managed route before editing or deleting its profile. Changing proxies, including **No Proxy**, leaves routes alone.
+Select **Static Routes** beside **Proxy Profiles** at the top of the main window, or choose **Static Routes** in the menu bar. Changing proxies, including **No Proxy**, leaves routes alone.
+
+![Static Routes with per-route switches and recovery options](docs/screenshots/routes.png)
+
+1. Click **Add Route**. Optionally give it a name.
+2. Enter a destination network and prefix length separately or paste a CIDR into **Destination**. For a single host, use /32.
+3. Enter a reachable IPv4 gateway. Review the destination, gateway and subnet mask in the preview.
+4. Choose **Save** to keep the profile without changing the system or **Save and Enable** to request activation. If you cancel authorization, the saved profile remains available.
+
+<p align="center">
+  <img src="docs/screenshots/route-editor.png" width="498" alt="Route editor with a destination network, prefix length, gateway and subnet mask preview">
+</p>
+
+Use the switch on a row, or select several rows with Command or Shift and click **Enable** or **Disable**. Click the pencil to edit or the trash icon to delete. Disable a managed route first.
 
 The window reads the macOS IPv4 routing table when opened, after changes and every five seconds while active. **External** means a matching route is already present. **Conflict** indicates a different gateway, a scoped route or another incompatible entry. Proxy Switch leaves both untouched. Deleting an external profile removes only the saved configuration. The app rejects default routes, addresses with host bits set for their prefix, and duplicate destinations. Use /32 for a single host.
 
@@ -50,7 +63,7 @@ Routes can disappear after restarting or switching networks. Under **Remind me**
 
 ### Import and export
 
-The **…** menu exports a JSON array and imports new destinations as disabled profiles. A duplicate or invalid rule rejects the entire import. Only the destination and gateway travel with the file.
+Use **Export** and **Import** above the route list. Imports add new destinations as disabled profiles. A duplicate or invalid rule rejects the entire import. Files contain only the destination, gateway and optional name. Older files without names still work.
 
 ```json
 [

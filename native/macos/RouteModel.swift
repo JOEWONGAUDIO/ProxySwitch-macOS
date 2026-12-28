@@ -85,8 +85,8 @@ import SystemConfiguration
         pendingReminder = false
     }
 
-    func refresh(remind: Bool = false) {
-        guard !settings.routes.isEmpty else { return }
+    func refresh(remind: Bool = false, includeEmpty: Bool = false) {
+        guard includeEmpty || !settings.routes.isEmpty else { return }
         pendingReminder = pendingReminder || remind
         guard !busy, reading == nil else { return }
         reading = Task { [readTable] in

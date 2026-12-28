@@ -316,8 +316,11 @@ enum Network {
     }
 }
 
+enum Page { case proxies, routes }
+
 struct MainView: View {
-    let routes: RouteModel
+    @Binding var page: Page
+    @ObservedObject var routes: RouteModel
     @ObservedObject var model: Model
     @State private var editor: Profile?
     @State private var settings = false
@@ -325,40 +328,33 @@ struct MainView: View {
     @State private var removal: Profile?
     var body: some View {
         VStack(spacing: 12) {
-            if let url = Bundle.main.url(forResource: "logo", withExtension: "png"),
-               let image = NSImage(contentsOf: url) {
-                Image(nsImage: image).resizable().scaledToFit().frame(width: 82, height: 82)
-            }
-            Text("Proxy Switch").font(.title.bold())
-            VStack(spacing: 0) {
-                toolbar.padding(12)
-                Divider()
-                ScrollView {
-                    LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
-                        Section {
-                            row(nil)
-                            ForEach(model.store.profiles) { row($0) }
-                        } header: {
-                            HStack(spacing: 8) {
-                                Color.clear.frame(width: 16, height: 1)
-                                columns(tr("类型"), tr("服务器"), tr("认证"))
-                                Color.clear.frame(width: 72, height: 1)
-                            }
-                            .font(.subheadline.bold()).padding(10)
-                            .background(Color(nsColor: .controlBackgroundColor))
-                            .overlay(alignment: .bottom) { Divider() }
-                        }
-                    }
+            HStack(spacing: 12) {
+                if let url = Bundle.main.url(forResource: "logo", withExtension: "png"),
+                   let image = NSImage(contentsOf: url) {
+                    Image(nsImage: image).resizable().scaledToFit().frame(width: 42, height: 42)
                 }
+                Text("Proxy Switch").font(.title2.bold())
+                Spacer()
+                Picker("", selection: $page) {
+                    Text(tr("代理配置")).tag(Page.proxies)
+                    Text(tr("静态路由") + (routes.reminder ? " •" : "")).tag(Page.routes)
+                }
+                .pickerStyle(.segmented).labelsHidden().fixedSize().controlSize(.large)
+                Button {
+                    selectedLanguage = model.store.settings?.language ?? "system"
+                    settings = true
+                } label: { Image(systemName: "gearshape") }
+                .help(tr("设置")).accessibilityLabel(tr("设置"))
+                .keyboardShortcut(",", modifiers: .command)
+                .disabled(model.busy)
             }
-            .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12))
-            .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(.quaternary) }
+            switch page {
+            case .proxies: proxyList.disabled(model.busy)
+            case .routes: RouteView(model: routes).id(model.store.settings?.language)
+            }
         }
-        .padding(28).frame(minWidth: 640, minHeight: 410)
-        .background {
-            WindowMaterial().ignoresSafeArea().allowsHitTesting(false)
-        }
-        .disabled(model.busy)
+        .padding(20).frame(minWidth: 700, minHeight: 450)
+        .background { WindowMaterial().ignoresSafeArea().allowsHitTesting(false) }
         .sheet(item: $editor) { profile in
             Editor(profile: profile, editing: model.store.profiles.contains { $0.id == profile.id }) { edited in
                 var next = model.store
@@ -451,24 +447,38 @@ struct MainView: View {
         })
     }
 
-    var toolbar: some View {
-        HStack {
-            Text(tr("代理配置")).font(.headline)
-            Spacer()
-            if model.busy { ProgressView().controlSize(.small) }
-            actions
-        }
-    }
-    var actions: some View {
-        HStack {
-            RouteButton(routes: routes).id(model.store.settings?.language)
-            Button(tr("设置")) {
-                selectedLanguage = model.store.settings?.language ?? "system"
-                settings = true
+    private var proxyList: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text(tr("代理配置")).font(.headline)
+                Spacer()
+                if model.busy { ProgressView().controlSize(.small) }
+                Button(tr("新增代理"), systemImage: "plus") { editor = Profile() }
+                    .buttonStyle(.borderedProminent)
+            }.padding(12)
+            Divider()
+            ScrollView {
+                LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
+                    Section {
+                        row(nil)
+                        ForEach(model.store.profiles) { row($0) }
+                    } header: {
+                        HStack(spacing: 8) {
+                            Color.clear.frame(width: 16, height: 1)
+                            columns(tr("类型"), tr("服务器"), tr("认证"))
+                            Color.clear.frame(width: 72, height: 1)
+                        }
+                        .font(.subheadline.bold()).padding(10)
+                        .background(Color(nsColor: .controlBackgroundColor))
+                        .overlay(alignment: .bottom) { Divider() }
+                    }
+                }
             }
-            Button(tr("新增代理"), systemImage: "plus") { editor = Profile() }
         }
+        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12))
+        .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(.quaternary) }
     }
+
     func columns(_ type: String, _ address: String, _ auth: String) -> some View {
         HStack(spacing: 8) {
             Text(address).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
@@ -551,6 +561,7 @@ struct Editor: View {
 struct ProxySwitch: App {
     @StateObject private var model = Model()
     @StateObject private var routes = RouteModel()
+    @State private var page = Page.proxies
     @State private var didStart = false
     static func trayImage(_ image: NSImage) -> NSImage {
         image.isTemplate = true
@@ -559,7 +570,7 @@ struct ProxySwitch: App {
     }
     var body: some Scene {
         Window("Proxy Switch", id: "main") {
-            MainView(routes: routes, model: model)
+            MainView(page: $page, routes: routes, model: model)
                 .preferredColorScheme(model.store.settings?.appearance == "dark" ? .dark :
                                      model.store.settings?.appearance == "light" ? .light : nil)
                 .onAppear {
@@ -570,14 +581,8 @@ struct ProxySwitch: App {
                 }
             }
         }.windowStyle(.hiddenTitleBar).defaultSize(width: 760, height: 520)
-        Window(tr("静态路由"), id: "routes") {
-            RouteView(model: routes)
-                .id(model.store.settings?.language)
-                .preferredColorScheme(model.store.settings?.appearance == "dark" ? .dark :
-                                     model.store.settings?.appearance == "light" ? .light : nil)
-        }.defaultSize(width: 740, height: 460)
         MenuBarExtra {
-            Tray(routes: routes, model: model)
+            Tray(page: $page, routes: routes, model: model)
         } label: {
             if let url = Bundle.main.url(forResource: model.enabled ? "tray_proxy_enabledTemplate" : "tray_no_proxyTemplate",
                                         withExtension: "png"), let image = NSImage(contentsOf: url) {
@@ -589,7 +594,8 @@ struct ProxySwitch: App {
     }
 }
 struct Tray: View {
-    let routes: RouteModel
+    @Binding var page: Page
+    @ObservedObject var routes: RouteModel
     @ObservedObject var model: Model
     @Environment(\.openWindow) private var openWindow
     var body: some View {
@@ -602,17 +608,20 @@ struct Tray: View {
             }
         }.disabled(model.busy)
         Divider()
-        RouteButton(routes: routes).id(model.store.settings?.language)
-        Button(tr("打开主界面")) {
-            model.explicitlyOpened = true
-            if let window = NSApp.windows.first(where: { $0.title == "Proxy Switch" && $0.isMiniaturized }) {
-                window.deminiaturize(nil)
-                window.makeKeyAndOrderFront(nil)
-            } else {
-                openWindow(id: "main")
-            }
-            NSApp.activate(ignoringOtherApps: true)
-        }
+        Button(routes.reminder ? "● " + tr("恢复路由") : tr("静态路由")) { show(.routes) }
+        Button(tr("打开主界面")) { show(.proxies) }
         Button(tr("退出")) { NSApp.terminate(nil) }
+    }
+
+    private func show(_ target: Page) {
+        page = target
+        model.explicitlyOpened = true
+        if let window = NSApp.windows.first(where: { $0.title == "Proxy Switch" && $0.isMiniaturized }) {
+            window.deminiaturize(nil)
+            window.makeKeyAndOrderFront(nil)
+        } else {
+            openWindow(id: "main")
+        }
+        NSApp.activate(ignoringOtherApps: true)
     }
 }
