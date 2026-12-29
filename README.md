@@ -4,17 +4,18 @@
 
 <h1 align="center">Proxy Switch for macOS</h1>
 
-Switch between proxy profiles and manage static IPv4 routes from one native macOS window. Use the menu bar to change proxies or jump to your routes.
+Switch proxies from the menu bar, use TUN for apps that ignore the system proxy, and route specific networks through a local gateway. Version 3.1 brings the bright blue controls from Proxy Switch for Windows to native SwiftUI on macOS.
 
-![Proxy Switch for macOS, showing the proxy profile list](docs/screenshots/macos.png)
+![Proxy Switch for macOS, showing TUN mode beside Add Proxy](docs/screenshots/macos.png)
 
-*Screenshots show the SwiftUI views on macOS 26.7.3 with example profiles and simulated route states.*
+*Screenshots show the SwiftUI views on macOS 26.7.3 with example profiles and simulated TUN and route states.*
 
 ## Features
 
 - Independent static IPv4 routes with live status, multi-selection, JSON import and export, and optional restoration reminders.
 - Named profiles for HTTP, HTTPS, and SOCKS, with optional authentication.
-- A **No Proxy** action that turns off manual proxy settings, automatic configuration, and proxy discovery for the active network service.
+- Optional TUN mode for public IPv4 and global unicast IPv6 connections.
+- A **Direct (turn off proxy)** action that stops TUN and turns off manual proxy settings, automatic configuration, and proxy discovery for the active network service.
 - A menu bar icon that reflects the system proxy status and lets you switch profiles.
 - Finder-style sidebar material, with Liquid Glass on macOS 26.
 - Light, Dark, and Follow System appearances, plus 13 interface languages. Language changes apply when confirmed.
@@ -22,11 +23,32 @@ Switch between proxy profiles and manage static IPv4 routes from one native macO
 
 ## Install
 
-Choose the **Intel (x86_64)** or **Apple Silicon (arm64)** DMG from the repository’s GitHub Releases page. Open it and drag **Proxy Switch** into **Applications**. The app requires macOS 13 or later. macOS may request permission when proxy settings change.
+Choose the **Intel (x86_64)** or **Apple Silicon (arm64)** DMG for your Mac running macOS 13 or later. Quit an older copy from the menu bar, then drag **Proxy Switch** into **Applications**. Existing proxy and route profiles are preserved. macOS may request permission when proxy settings change.
+
+## TUN mode
+
+1. In **Proxy Profiles**, select a working proxy. Use **Add Proxy** to save the server’s IPv4 address, port and protocols if needed.
+2. Turn on **TUN mode** beside **Add Proxy** or in the menu bar. Approve the macOS administrator prompt. Cancelling leaves your system proxy unchanged.
+3. Wait for **TUN enabled**. Apps using the system proxy keep using it. The tunnel handles additional public connections, including connections from other users on this Mac. Switching profiles reconnects the tunnel and may interrupt open connections.
+4. Turn off TUN to keep using just the system proxy. **Direct (turn off proxy)** turns both off. Closing the window keeps TUN running in the menu bar. Quitting stops TUN and leaves the system proxy as configured. TUN starts off at each launch.
+
+### What goes through the tunnel
+
+- SOCKS5 takes priority on mixed profiles. UDP requires upstream support for UDP ASSOCIATE. HTTP and HTTPS profiles use HTTP CONNECT for TCP, subject to the proxy’s port restrictions. HTTP mode rejects other public UDP traffic. Public ICMP is rejected, so ping is unsuitable for testing.
+- DNS settings stay unchanged. Standard port 53 traffic goes direct. Private networks, the proxy server, loopback and existing unscoped non-default routes bypass TUN. Apps that explicitly send LAN requests to a proxy still use that proxy. A local proxy needs an identifiable listening process so its own connections can bypass TUN.
+- A temporary macOS virtual interface uses more-specific routes, leaving the default gateway intact. Changes to existing prefixes may cause a brief reconnect. A competing VPN or conflicting route can prevent startup. There is no kill switch. If TUN stops, applications that ignore the system proxy can resume direct connections.
+
+**TUN enabled** confirms that the proxy preflight, interface and route checks passed. Preflight contacts only the selected server. It checks SOCKS5 negotiation and requested authentication, or TCP reachability for HTTP-only profiles. To check forwarding, compare the upstream proxy log with TUN off and on while running `curl --noproxy '*' -I https://example.com`. Verify that the LAN and any static routes remain reachable and `/sbin/route -n get default` still reports your usual gateway.
+
+### Authorization and components
+
+The UI runs as your normal user. macOS authorizes a temporary session helper. No persistent privileged service is installed and the app never handles your administrator password. The launcher verifies both executables against their build-time SHA-256 digests before running them from a private directory. TUN configuration travels through a local socket and pipes. Existing proxy credentials stay in `proxies.json`, so keep that file private. Each TUN credential field is limited to 255 UTF-8 bytes.
+
+The package includes [sing-box 1.14.12](https://github.com/SagerNet/sing-box/releases/tag/v1.14.12) as a separate process. See the [third-party notices](third_party/THIRD-PARTY-NOTICES.txt) for license and source details.
 
 ## Static routes
 
-Select **Static Routes** beside **Proxy Profiles** at the top of the main window, or choose **Static Routes** in the menu bar. Changing proxies, including **No Proxy**, leaves routes alone.
+Select **Static Routes** beside **Proxy Profiles** at the top of the main window, or choose **Static Routes** in the menu bar. Changing proxies, including **Direct (turn off proxy)**, leaves static routes alone.
 
 ![Static Routes with per-route switches and recovery options](docs/screenshots/routes.png)
 
@@ -75,7 +97,7 @@ Local route settings and creation records live in `~/Library/Application Support
 
 ## Build from source
 
-Use Xcode with the macOS 26 SDK. From the repository root:
+Use Xcode with the macOS 26 SDK. The first Apple Silicon build also needs Go 1.26.12 or Go 1.21+ with toolchain downloads enabled. Run these commands from the repository root.
 
 ```bash
 ./native/macos/test.sh
@@ -83,8 +105,14 @@ Use Xcode with the macOS 26 SDK. From the repository root:
 ./native/macos/package.sh
 ```
 
-The test script uses simulated changes and reads the live IPv4 table without requesting authorization or modifying routes.
+Tests exercise loopback proxies, simulated changes, session messages and read-only IPv4 and IPv6 route snapshots. They require no administrator access and leave network settings unchanged. To also check both generated tunnel configurations with the engine on your Mac, run the following after building.
 
-The build produces separate Intel and Apple Silicon apps in `build/native/macos/`. The packaging script uses Finder to lay out the DMG and writes both images to `dist/`. Pass `x86_64` or `arm64` to either script to select a single architecture.
+```bash
+PS_TUN_CHECK_BINARY="$PWD/build/runtime/$(uname -m)/sing-box" ./native/macos/test.sh
+```
+
+The build downloads and verifies pinned inputs, then caches them in `build/runtime/`. Set `SING_BOX_SOURCE` to the official source ZIP or `SING_BOX_ARCHIVE` to the Intel legacy tarball to supply local copies. The Intel build uses the upstream legacy executable. The Apple Silicon build uses the same unmodified source with the gVisor stack enabled.
+
+The build produces separate Intel and Apple Silicon apps in `build/native/macos/`. The packaging script uses Finder to lay out the DMG and writes both images to `dist/`. Distribute the accompanying `sing-box-1.14.12-source.zip` alongside the DMGs. Pass `x86_64` or `arm64` to either script to select a single architecture.
 
 The default build uses ad hoc signing. Public distribution requires Developer ID signing and notarization.

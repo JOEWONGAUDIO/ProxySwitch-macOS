@@ -62,7 +62,7 @@ struct RouteEditor: View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(spacing: 12) {
                 Image(systemName: "arrow.triangle.branch").font(.title)
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(ProxyTheme.blue)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(original == nil ? tr("新增路由") : tr("编辑路由")).font(.title2.bold())
                     Text(tr("为指定网段选择网关，其他流量保持不变。"))
@@ -114,9 +114,12 @@ struct RouteEditor: View {
                     .keyboardShortcut(.defaultAction)
                     .disabled(draft.rule == nil || duplicate)
                 Button(tr("保存并启用")) { save(enable: true) }
+                    .buttonStyle(PillButtonStyle(primary: true))
                     .disabled(duplicate || state != .missing)
             }
+            .buttonStyle(PillButtonStyle())
         }
+        .tint(ProxyTheme.accent)
         .padding(24).frame(width: 498)
         .onAppear {
             focus = .network
@@ -128,7 +131,7 @@ struct RouteEditor: View {
         VStack(alignment: .leading, spacing: 7) {
             HStack(spacing: 10) {
                 Text(draft.network.isEmpty ? tr("目标网段") : draft.network + "/" + draft.prefix)
-                Image(systemName: "arrow.right").foregroundStyle(Color.accentColor)
+                Image(systemName: "arrow.right").foregroundStyle(ProxyTheme.accent)
                 Text(draft.gateway.isEmpty ? tr("网关") : draft.gateway)
             }.font(.headline.monospacedDigit()).lineLimit(1)
             Group {
@@ -146,7 +149,7 @@ struct RouteEditor: View {
             }.font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading).padding(12)
-        .background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+        .background(ProxyTheme.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
     }
 
     private func save(enable: Bool) {

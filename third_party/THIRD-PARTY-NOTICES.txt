@@ -1,0 +1,27 @@
+Proxy Switch for macOS uses sing-box 1.14.12 as a separate process for
+optional TUN sessions. This independent project is not affiliated with or
+endorsed by SagerNet.
+
+sing-box
+Copyright (C) 2022 by nekohasekai <contact-sagernet@sekai.icu>
+See sing-box-LICENSE.txt for the upstream terms and GPL-3.0.txt for the
+license. The original copyright and license are included without changes.
+
+Intel Macs use the upstream darwin-amd64-legacy-macos-10.13 binary.
+Apple silicon uses the same unmodified release source, built with Go 1.26.12,
+CGO_ENABLED=0 and the with_gvisor build tag for macOS 13 compatibility.
+Both binaries retain their original bytes after packaging.
+
+Release and build files
+https://github.com/SagerNet/sing-box/releases/tag/v1.14.12
+https://github.com/SagerNet/sing-box/archive/refs/tags/v1.14.12.zip
+
+The accompanying sing-box-1.14.12-source.zip contains the upstream source,
+go.mod, go.sum and build scripts. The ARM build command is also reproduced
+below. Run it at the root of that source tree with Go 1.26.12.
+
+CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -buildvcs=false -mod=readonly \
+  -trimpath -ldflags='-s -w -buildid= -X github.com/sagernet/sing-box/constant.Version=1.14.12' \
+  -tags with_gvisor -o sing-box ./cmd/sing-box
+
+Keep equivalent access to the source when redistributing the binaries.

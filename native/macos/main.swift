@@ -247,6 +247,8 @@ enum Network {
     @Published var enabled = false
     @Published var selected: String?
     @Published var error = ""
+    @Published var tunState: TunState = .off(nil)
+    var tunSession: TunSession?
     private var storageAvailable = true
     private let file = configFile
     private var monitor: SCDynamicStore?
@@ -282,13 +284,20 @@ enum Network {
         let auto = ["ProxyAutoConfig", "ProxyAutoDiscovery", "FTP", "Gopher", "RTSP"]
             .contains { (settings[$0 + "Enable"] as? Int) == 1 }
         enabled = !activeModes.isEmpty || auto
-        selected = auto || activeModes.isEmpty ? nil : store.profiles.first { profile in
+        let previous = selected
+        let matches = store.profiles.filter { profile in
             profile.protocols.filter { $0.2 }.map { $0.0 } == activeModes &&
             activeModes.allSatisfy {
                 (settings[$0 + "Proxy"] as? String) == profile.host &&
                 (settings[$0 + "Port"] as? Int) == profile.port
             }
-        }?.id
+        }
+        selected = auto || activeModes.isEmpty ? nil :
+            (matches.first { $0.id == store.activeId } ?? matches.first)?.id
+        if !busy {
+            if previous != selected && tunSession == nil { tunState = .off(nil) }
+            synchronizeTun()
+        }
     }
     func save(_ updated: Store) throws {
         guard storageAvailable else { throw Failure(message: tr("无法写入本地配置。")) }
@@ -301,7 +310,8 @@ enum Network {
         refresh()
     }
     func apply(_ profile: Profile?, saving updated: Store? = nil) {
-        guard !busy else { return }
+        guard !busy, !tunBusy else { return }
+        if tunSession == nil { tunState = .off(nil) }
         guard storageAvailable else { error = tr("无法写入本地配置。"); return }
         busy = true
         Task {
@@ -316,7 +326,42 @@ enum Network {
     }
 }
 
-enum Page { case proxies, routes }
+enum Page: CaseIterable {
+    case proxies, routes
+    var label: String { tr(self == .proxies ? "代理配置" : "静态路由") }
+}
+
+private struct PagePicker: View {
+    @Binding var page: Page
+    let reminder: Bool
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(Page.allCases, id: \.self) { item in
+                let active = page == item
+                let notify = item == .routes && reminder
+                Button { page = item } label: {
+                    Text(item.label)
+                        .font(.system(size: 13, weight: active ? .semibold : .regular))
+                        .foregroundStyle(active ? Color.white : Color.primary)
+                        .padding(.horizontal, 17)
+                        .frame(minWidth: 86, minHeight: 32)
+                        .background { if active { Capsule().fill(ProxyTheme.blue) } }
+                        .overlay(alignment: .trailing) {
+                            if notify { Circle().fill(.orange).frame(width: 7).padding(.trailing, 6) }
+                        }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(active ? [.isSelected] : [])
+                .accessibilityValue(notify ? tr("待恢复") : "")
+            }
+        }
+        .fixedSize()
+        .padding(2)
+        .background(ProxyTheme.accent.opacity(0.10), in: Capsule())
+    }
+}
 
 struct MainView: View {
     @Binding var page: Page
@@ -326,6 +371,8 @@ struct MainView: View {
     @State private var settings = false
     @State private var selectedLanguage = "system"
     @State private var removal: Profile?
+    private var busy: Bool { model.busy || model.tunBusy || routes.busy }
+
     var body: some View {
         VStack(spacing: 12) {
             HStack(spacing: 12) {
@@ -335,26 +382,29 @@ struct MainView: View {
                 }
                 Text("Proxy Switch").font(.title2.bold())
                 Spacer()
-                Picker("", selection: $page) {
-                    Text(tr("代理配置")).tag(Page.proxies)
-                    Text(tr("静态路由") + (routes.reminder ? " •" : "")).tag(Page.routes)
-                }
-                .pickerStyle(.segmented).labelsHidden().fixedSize().controlSize(.large)
+                PagePicker(page: $page, reminder: routes.reminder)
+                    .id(model.store.settings?.language)
+                    .disabled(busy)
                 Button {
                     selectedLanguage = model.store.settings?.language ?? "system"
                     settings = true
                 } label: { Image(systemName: "gearshape") }
+                .buttonStyle(IconButtonStyle())
                 .help(tr("设置")).accessibilityLabel(tr("设置"))
                 .keyboardShortcut(",", modifiers: .command)
-                .disabled(model.busy)
+                .disabled(busy)
             }
             switch page {
-            case .proxies: proxyList.disabled(model.busy)
-            case .routes: RouteView(model: routes).id(model.store.settings?.language)
+            case .proxies: proxyList.disabled(busy)
+            case .routes:
+                RouteView(model: routes).id(model.store.settings?.language)
+                    .disabled(model.tunBusy || model.busy)
             }
         }
         .padding(20).frame(minWidth: 700, minHeight: 450)
+        .background(ProxyTheme.accent.opacity(0.035))
         .background { WindowMaterial().ignoresSafeArea().allowsHitTesting(false) }
+        .tint(ProxyTheme.accent)
         .sheet(item: $editor) { profile in
             Editor(profile: profile, editing: model.store.profiles.contains { $0.id == profile.id }) { edited in
                 var next = model.store
@@ -368,6 +418,7 @@ struct MainView: View {
                     do { try model.save(next) } catch { model.error = error.localizedDescription }
                 }
             }
+            .disabled(busy)
         }
         .sheet(isPresented: $settings) {
             VStack(alignment: .leading, spacing: 16) {
@@ -394,7 +445,9 @@ struct MainView: View {
                 preferenceMenu(tr("外观"), selection: preference(\.appearance),
                                choices: [("light", tr("浅色")), ("dark", tr("深色"))])
                 HStack {
-                    Button(tr("取消")) { settings = false }.keyboardShortcut(.cancelAction)
+                    Spacer()
+                    Button(tr("取消")) { settings = false }
+                        .buttonStyle(PillButtonStyle()).keyboardShortcut(.cancelAction)
                     Button(tr("确认")) {
                         var next = model.store
                         var options = next.settings ?? Options()
@@ -402,9 +455,12 @@ struct MainView: View {
                         next.settings = options
                         do { try model.save(next) } catch { model.error = error.localizedDescription }
                         settings = false
-                    }.keyboardShortcut(.defaultAction)
+                    }.buttonStyle(PillButtonStyle(primary: true)).keyboardShortcut(.defaultAction)
                 }
-            }.padding(24)
+            }
+            .toggleStyle(BlueSwitchStyle(alignTrailing: true))
+            .padding(24).tint(ProxyTheme.accent)
+            .disabled(busy)
         }
         .alert(tr("操作失败"), isPresented: Binding(get: { !model.error.isEmpty },
                                                set: { if !$0 { model.error = "" } })) {
@@ -449,13 +505,26 @@ struct MainView: View {
 
     private var proxyList: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 12) {
                 Text(tr("代理配置")).font(.headline)
-                Spacer()
+                if !model.tunStatus.isEmpty {
+                    HStack(spacing: 6) {
+                        Circle().frame(width: 7, height: 7).accessibilityHidden(true)
+                        Text(model.tunStatus).font(.callout)
+                    }
+                    .foregroundStyle(model.tunFailed ? Color.red :
+                                     (model.tunOn || model.tunBusy ? ProxyTheme.accent : Color.secondary))
+                }
+                Spacer(minLength: 0)
                 if model.busy { ProgressView().controlSize(.small) }
-                Button(tr("新增代理"), systemImage: "plus") { editor = Profile() }
-                    .buttonStyle(.borderedProminent)
-            }.padding(12)
+                HStack(spacing: 18) {
+                    Toggle(tr("TUN 模式"), isOn: Binding(get: { model.tunOn }, set: { _ in model.toggleTun() }))
+                        .toggleStyle(BlueSwitchStyle(busy: model.tunBusy))
+                    Button(tr("新增代理"), systemImage: "plus") { editor = Profile() }
+                        .buttonStyle(PillButtonStyle(primary: true))
+                }.fixedSize()
+            }
+            .lineLimit(1).padding(.horizontal, 14).padding(.vertical, 10)
             Divider()
             ScrollView {
                 LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
@@ -468,11 +537,24 @@ struct MainView: View {
                             columns(tr("类型"), tr("服务器"), tr("认证"))
                             Color.clear.frame(width: 72, height: 1)
                         }
-                        .font(.subheadline.bold()).padding(10)
+                        .font(.subheadline.bold()).foregroundStyle(.secondary)
+                        .padding(.horizontal, 14).frame(height: 30)
                         .background(Color(nsColor: .controlBackgroundColor))
                         .overlay(alignment: .bottom) { Divider() }
                     }
                 }
+            }
+            if !model.tunHint.isEmpty {
+                Divider()
+                HStack(spacing: 8) {
+                    Image(systemName: model.tunFailed ? "exclamationmark.circle" : "info.circle")
+                        .foregroundStyle(model.tunFailed ? Color.red : ProxyTheme.accent)
+                        .accessibilityHidden(true)
+                    Text(model.tunHint).font(.callout).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 14).padding(.vertical, 10)
             }
         }
         .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12))
@@ -487,24 +569,34 @@ struct MainView: View {
         }
     }
     func row(_ profile: Profile?) -> some View {
-        let current = profile.map { model.selected == $0.id } ?? !model.enabled
+        let current = profile.map { model.selected == $0.id } ?? (!model.enabled && !model.tunOn)
         return HStack(spacing: 8) {
             Button { model.apply(profile) } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: current ? "checkmark.circle.fill" : "circle").frame(width: 16)
-                        .foregroundStyle(current ? Color.accentColor : .secondary)
+                    ZStack {
+                        if current {
+                            Circle().fill(ProxyTheme.blue)
+                            Image(systemName: "checkmark").font(.system(size: 9, weight: .bold)).foregroundStyle(.white)
+                        } else { Circle().strokeBorder(.tertiary) }
+                    }
+                    .frame(width: 16, height: 16).accessibilityHidden(true)
                     columns(profile?.protocols.filter { $0.2 }.map { $0.0 }.joined(separator: "/") ?? tr("无代理"),
-                            profile?.displayName ?? tr("清空系统全局代理"),
+                            profile?.displayName ?? tr("直连（关闭代理）"),
                             profile.map { $0.authenticationEnabled == true ? ($0.username ?? "") : tr("否") } ?? "—")
-                }.contentShape(Rectangle())
-            }.buttonStyle(.plain)
+                }.frame(minHeight: 36).contentShape(Rectangle())
+            }.buttonStyle(.plain).accessibilityAddTraits(current ? [.isSelected] : [])
             HStack(spacing: 6) {
                 if let profile {
-                    Button { editor = profile } label: { Image(systemName: "pencil") }.help(tr("编辑"))
-                    Button { removal = profile } label: { Image(systemName: "trash") }.help(tr("删除"))
+                    Button { editor = profile } label: { Image(systemName: "pencil") }
+                        .help(tr("编辑")).accessibilityLabel(tr("编辑") + " " + profile.displayName)
+                    Button { removal = profile } label: { Image(systemName: "trash") }
+                        .help(tr("删除")).accessibilityLabel(tr("删除") + " " + profile.displayName)
                 }
-            }.frame(width: 72, alignment: .trailing)
-        }.padding(10).background(current ? Color.accentColor.opacity(0.10) : .clear)
+            }.buttonStyle(IconButtonStyle()).frame(width: 72, alignment: .trailing)
+        }
+        .padding(.horizontal, 10)
+        .background(current ? ProxyTheme.accent.opacity(0.11) : .clear, in: RoundedRectangle(cornerRadius: 7))
+        .padding(.horizontal, 4).padding(.vertical, 2)
     }
 }
 
@@ -521,17 +613,33 @@ struct Editor: View {
             (profile.authenticationEnabled != true || !(profile.username ?? "").isEmpty)
     }
     var body: some View {
-        Form {
-            Text(editing ? tr("编辑代理") : tr("新增代理")).font(.title2.bold())
-            TextField(tr("代理名称（选填）"), text: Binding(
-                get: { profile.name ?? "" }, set: { profile.name = $0 }))
-            TextField(tr("代理服务器 IP 地址"), text: $profile.host)
-            TextField(tr("端口"), text: $port)
-            HStack {
+        VStack(alignment: .leading, spacing: 16) {
+            Label {
+                Text(editing ? tr("编辑代理") : tr("新增代理")).font(.title2.bold())
+            } icon: {
+                Image(systemName: "network").font(.title2).foregroundStyle(ProxyTheme.blue)
+            }
+            VStack(alignment: .leading, spacing: 5) {
+                Text(tr("代理名称（选填）")).font(.headline)
+                TextField("", text: Binding(get: { profile.name ?? "" }, set: { profile.name = $0 }))
+                    .accessibilityLabel(tr("代理名称（选填）"))
+            }
+            HStack(alignment: .bottom, spacing: 14) {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(tr("代理服务器 IP 地址")).font(.headline)
+                    TextField("", text: $profile.host).accessibilityLabel(tr("代理服务器 IP 地址"))
+                }
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(tr("端口")).font(.headline)
+                    TextField("", text: $port).accessibilityLabel(tr("端口"))
+                }.frame(width: 90)
+            }
+            HStack(spacing: 22) {
                 Toggle("HTTP", isOn: flag(\.httpEnabled, true))
                 Toggle("HTTPS", isOn: flag(\.httpsEnabled, true))
                 Toggle("SOCKS", isOn: flag(\.socksEnabled, true))
             }
+            Divider()
             Toggle(tr("开启身份认证"), isOn: flag(\.authenticationEnabled, false))
             if profile.authenticationEnabled == true {
                 TextField(tr("账号"), text: Binding(get: { profile.username ?? "" }, set: { profile.username = $0 }))
@@ -539,16 +647,22 @@ struct Editor: View {
             }
             HStack {
                 Spacer()
-                Button(tr("取消")) { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(tr("取消")) { dismiss() }
+                    .buttonStyle(PillButtonStyle()).keyboardShortcut(.cancelAction)
                 Button(tr("确认")) {
                     guard let value = Int(port), valid else { return }
                     profile.name = profile.name?.trimmingCharacters(in: .whitespacesAndNewlines)
                     profile.port = value
                     save(profile)
                     dismiss()
-                }.keyboardShortcut(.defaultAction).disabled(!valid)
+                }.buttonStyle(PillButtonStyle(primary: true)).keyboardShortcut(.defaultAction).disabled(!valid)
             }
-        }.padding(24).frame(width: 420).onAppear { port = String(profile.port) }
+        }
+        .textFieldStyle(.roundedBorder).controlSize(.large)
+        .toggleStyle(BlueSwitchStyle())
+        .tint(ProxyTheme.accent)
+        .padding(24).frame(width: 460)
+        .onAppear { port = String(profile.port) }
     }
     func flag(_ key: WritableKeyPath<Profile, Bool?>, _ fallback: Bool) -> Binding<Bool> {
         Binding(get: { profile[keyPath: key] ?? fallback }, set: { profile[keyPath: key] = $0 })
@@ -584,7 +698,7 @@ struct ProxySwitch: App {
         MenuBarExtra {
             Tray(page: $page, routes: routes, model: model)
         } label: {
-            if let url = Bundle.main.url(forResource: model.enabled ? "tray_proxy_enabledTemplate" : "tray_no_proxyTemplate",
+            if let url = Bundle.main.url(forResource: model.enabled || model.tunOn ? "tray_proxy_enabledTemplate" : "tray_no_proxyTemplate",
                                         withExtension: "png"), let image = NSImage(contentsOf: url) {
                 Image(nsImage: Self.trayImage(image))
             } else {
@@ -600,13 +714,20 @@ struct Tray: View {
     @Environment(\.openWindow) private var openWindow
     var body: some View {
         Group {
-            Button(model.enabled ? tr("无代理") : tr("✓ 无代理")) { model.apply(nil) }
+            Button((model.enabled || model.tunOn ? "" : "✓ ") + tr("直连（关闭代理）")) { model.apply(nil) }
             ForEach(model.store.profiles) { profile in
                 Button((model.selected == profile.id ? "✓ " : "") + profile.displayName) {
                     model.apply(profile)
                 }
             }
-        }.disabled(model.busy)
+            Divider()
+            Toggle(tr("TUN 模式") + (model.tunBusy || model.tunFailed ? " · " + model.tunStatus : ""), isOn: Binding(
+                get: { model.tunOn },
+                set: { _ in
+                    if !model.tunOn && model.selected == nil { show(.proxies) }
+                    model.toggleTun()
+                }))
+        }.disabled(model.busy || model.tunBusy || routes.busy)
         Divider()
         Button(routes.reminder ? "● " + tr("恢复路由") : tr("静态路由")) { show(.routes) }
         Button(tr("打开主界面")) { show(.proxies) }

@@ -21,19 +21,27 @@ cleanup() {
 trap cleanup EXIT
 
 mkdir -p dist
+sourceZip="sing-box-1.14.12-source.zip"
+echo "3683479005465a4a7d0ac4bc4cea1ef0ca740721737897fc826d6ea6b92a4ce5  build/runtime/$sourceZip" | shasum -a 256 -c -
+cp "build/runtime/$sourceZip" "dist/$sourceZip"
 for architecture in "${architectures[@]}"; do
   app="build/native/macos/$architecture/Proxy Switch.app"
-  [[ "$(xcrun lipo "$app/Contents/MacOS/ProxySwitch" -archs)" == "$architecture" ]]
-  codesign --verify --strict "$app"
+  cmp native/macos/Info.plist "$app/Contents/Info.plist"
+  for executable in MacOS/ProxySwitch Helpers/ProxySwitchTun Resources/sing-box.bin; do
+    [[ "$(xcrun lipo "$app/Contents/$executable" -archs)" == "$architecture" ]]
+  done
+  cmp "build/runtime/$architecture/sing-box" "$app/Contents/Resources/sing-box.bin"
+  codesign --verify --strict --deep "$app"
   version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")"
   dmg="$PWD/dist/Proxy-Switch-$version-macOS-$architecture.dmg"
 
-  hdiutil create -quiet -size 32m -fs HFS+ -volname "Proxy Switch $version ($architecture)" "$tmp/staging.dmg"
+  hdiutil create -quiet -size 128m -fs HFS+ -volname "Proxy Switch $version ($architecture)" "$tmp/staging.dmg"
   hdiutil attach -quiet -nobrowse -mountpoint "$mount" "$tmp/staging.dmg"
   mounted=true
   mkdir "$mount/.background"
   cp assets/dmg/dmg_background.png "$mount/.background/dmg_background.png"
   ditto "$app" "$mount/Proxy Switch.app"
+  codesign --verify --strict --deep "$mount/Proxy Switch.app"
   ln -s /Applications "$mount/Applications"
 
   osascript - "$mount" <<'APPLESCRIPT'

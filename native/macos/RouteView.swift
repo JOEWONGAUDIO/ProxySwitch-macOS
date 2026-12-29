@@ -18,13 +18,16 @@ struct RouteView: View {
                     if model.busy { ProgressView().controlSize(.small) }
                     Spacer()
                     Button { model.refresh() } label: { Image(systemName: "arrow.clockwise") }
+                        .buttonStyle(IconButtonStyle())
                         .help(tr("刷新")).accessibilityLabel(tr("刷新"))
-                    Button(tr("导入"), systemImage: "square.and.arrow.down") { importRoutes() }
-                    Button(tr("导出"), systemImage: "square.and.arrow.up") { exportRoutes() }
+                    Button(tr("导入")) { importRoutes() }
+                    Button(tr("导出")) { exportRoutes() }
                         .disabled(model.settings.routes.isEmpty)
                     Button(tr("新增路由"), systemImage: "plus") { adding = true }
-                        .buttonStyle(.borderedProminent)
-                }.padding(12)
+                        .buttonStyle(PillButtonStyle(primary: true))
+                }
+                .buttonStyle(PillButtonStyle())
+                .lineLimit(1).padding(.horizontal, 14).padding(.vertical, 10)
                 Divider()
                 Table(model.settings.routes, selection: $selection) {
                     TableColumn(tr("目标网段")) { route in
@@ -44,11 +47,12 @@ struct RouteView: View {
                         controls(route)
                     }.width(134)
                 }
+                .tableStyle(.inset(alternatesRowBackgrounds: false))
                 .overlay {
                     if model.settings.routes.isEmpty {
                         VStack(spacing: 8) {
                             Image(systemName: "point.3.connected.trianglepath.dotted")
-                                .font(.largeTitle).foregroundStyle(Color.accentColor)
+                                .font(.largeTitle).foregroundStyle(ProxyTheme.blue)
                             Text(tr("暂无静态路由")).font(.headline)
                             Text(tr("为指定网段选择网关，其他流量保持不变。")).foregroundStyle(.secondary)
                         }.allowsHitTesting(false)
@@ -63,12 +67,14 @@ struct RouteView: View {
                     Button(tr("停用")) { model.apply(selection, enable: false) }
                         .disabled(!selected.contains { model.state($0) == .managed || $0.wanted })
                     Spacer()
-                    if !model.missing.isEmpty {
-                        Button(tr("恢复路由") + " (\(model.missing.count))") {
-                            model.apply(Set(model.missing.map(\.id)), enable: true)
-                        }.buttonStyle(.borderedProminent)
+                    Button(tr("恢复路由") + " (\(model.missing.count))") {
+                        model.apply(Set(model.missing.map(\.id)), enable: true)
                     }
-                }.padding(12)
+                    .buttonStyle(PillButtonStyle(primary: !model.missing.isEmpty, compact: true))
+                    .disabled(model.missing.isEmpty)
+                }
+                .buttonStyle(PillButtonStyle(compact: true))
+                .padding(.horizontal, 14).padding(.vertical, 10)
             }
             .background(Color(nsColor: .controlBackgroundColor))
             .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -127,17 +133,20 @@ struct RouteView: View {
 
     private func controls(_ route: SavedRoute) -> some View {
         let state = model.state(route)
-        return HStack(spacing: 12) {
+        return HStack(spacing: 9) {
             Toggle(tr("启用"), isOn: Binding(
                 get: { state == .managed || state == .external },
                 set: { model.apply([route.id], enable: $0) }))
-                .toggleStyle(.switch).labelsHidden().controlSize(.small)
+                .toggleStyle(BlueSwitchStyle(showsLabel: false))
+                .accessibilityLabel(tr("启用") + " " + route.id)
                 .disabled(state != .managed && state != .missing)
-            HStack(spacing: 12) {
-                Button { editing = route } label: { Image(systemName: "pencil") }.help(tr("编辑"))
-                Button { removal = route } label: { Image(systemName: "trash") }.help(tr("删除"))
+            HStack(spacing: 6) {
+                Button { editing = route } label: { Image(systemName: "pencil") }
+                    .help(tr("编辑")).accessibilityLabel(tr("编辑") + " " + route.id)
+                Button { removal = route } label: { Image(systemName: "trash") }
+                    .help(tr("删除")).accessibilityLabel(tr("删除") + " " + route.id)
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(IconButtonStyle())
             .disabled(route.createdIn != nil)
             .help(route.createdIn == nil ? "" : tr("请先停用路由。"))
         }
