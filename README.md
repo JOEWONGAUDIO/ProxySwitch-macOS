@@ -9,10 +9,10 @@
 </p>
 
 <p align="center">
-  <strong>macOS 13+ · v3.1</strong> &nbsp;·&nbsp;
-  <a href="https://github.com/JOEWONGAUDIO/ProxySwitch-macOS/releases/download/v3.1/Proxy-Switch-3.1-macOS-arm64.dmg"><strong>Download for Apple silicon</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/JOEWONGAUDIO/ProxySwitch-macOS/releases/download/v3.1/Proxy-Switch-3.1-macOS-x86_64.dmg"><strong>Download for Intel</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/JOEWONGAUDIO/ProxySwitch-macOS/releases/tag/v3.1">Release notes</a> &nbsp;·&nbsp;
+  <strong>macOS 13+ · v3.1.1</strong> &nbsp;·&nbsp;
+  <a href="https://github.com/JOEWONGAUDIO/ProxySwitch-macOS/releases/download/v3.1.1/Proxy-Switch-3.1.1-macOS-arm64.dmg"><strong>Download for Apple silicon</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/JOEWONGAUDIO/ProxySwitch-macOS/releases/download/v3.1.1/Proxy-Switch-3.1.1-macOS-x86_64.dmg"><strong>Download for Intel</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/JOEWONGAUDIO/ProxySwitch-macOS/releases/tag/v3.1.1">Release notes</a> &nbsp;·&nbsp;
   <a href="README.zh-CN.md">简体中文</a>
 </p>
 
@@ -20,12 +20,14 @@
   <img src="docs/screenshots/macos.png" width="760" alt="Proxy Switch 3.1 on macOS with the Office system proxy selected and the TUN switch off beside Add Proxy">
 </p>
 
-Proxy Switch is a native SwiftUI app for HTTP, HTTPS and SOCKS profiles. It also manages [static IPv4 routes](#static-routes) independently of your proxy settings. Version 3.1 adds [TUN mode](#tun-mode) and bright blue controls in both light and dark appearances. The screenshots show the installed macOS app in Simplified Chinese, one of 13 supported languages.
+Proxy Switch is a native SwiftUI app for HTTP, HTTPS and SOCKS profiles. It also manages [static IPv4 routes](#static-routes) independently of your proxy settings. Use [TUN mode](#tun-mode) from the main window or menu bar. The screenshots show the installed macOS app in Simplified Chinese, one of 13 supported languages.
+
+**Fixed in 3.1.1** — The **Launch at login** switch now updates as soon as macOS confirms the change. You no longer need to toggle **Start minimized** to see the result. If macOS requires approval, follow the link to System Settings. The switch refreshes when you return.
 
 ## Get started
 
 1. Choose the DMG for your Mac. Under **Apple menu → About This Mac**, check whether you have an Apple chip or an Intel processor. If upgrading, quit the previous version from the menu bar first.
-2. Open the DMG and drag **Proxy Switch** into **Applications**. Saved profiles and static routes are preserved. The 3.1 builds are ad hoc signed and have not been notarized by Apple. macOS may display a security warning. [SHA-256 checksums](https://github.com/JOEWONGAUDIO/ProxySwitch-macOS/releases/download/v3.1/SHA256SUMS-3.1.txt) are available for both downloads.
+2. Open the DMG and drag **Proxy Switch** into **Applications**. Saved profiles and static routes are preserved. The 3.1.1 builds are ad hoc signed and have not been notarized by Apple. macOS may display a security warning. [SHA-256 checksums](https://github.com/JOEWONGAUDIO/ProxySwitch-macOS/releases/download/v3.1.1/SHA256SUMS-3.1.1.txt) are available for both downloads.
 3. Click **Add Proxy** and enter your server’s IPv4 address, port, supported protocols and optional credentials. Select a profile in the main window or menu bar to use it for the active network service.
 4. Choose **Direct (turn off proxy)** to stop TUN and disable manual proxies, automatic configuration and proxy discovery for that network service. Static routes stay in place.
 

@@ -9,22 +9,22 @@
 </p>
 
 <p align="center">
-  <strong>macOS 13 及以上 · 3.1（构建 13）</strong> &nbsp;·&nbsp;
-  <a href="https://github.com/JOEWONGAUDIO/ProxySwitch-macOS/releases/download/v3.1/Proxy-Switch-3.1-macOS-arm64.dmg"><strong>下载 Apple 芯片版</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/JOEWONGAUDIO/ProxySwitch-macOS/releases/download/v3.1/Proxy-Switch-3.1-macOS-x86_64.dmg"><strong>下载 Intel 版</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/JOEWONGAUDIO/ProxySwitch-macOS/releases/tag/v3.1">版本说明</a> &nbsp;·&nbsp;
+  <strong>macOS 13 及以上 · 3.1.1（构建 14）</strong> &nbsp;·&nbsp;
+  <a href="https://github.com/JOEWONGAUDIO/ProxySwitch-macOS/releases/download/v3.1.1/Proxy-Switch-3.1.1-macOS-arm64.dmg"><strong>下载 Apple 芯片版</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/JOEWONGAUDIO/ProxySwitch-macOS/releases/download/v3.1.1/Proxy-Switch-3.1.1-macOS-x86_64.dmg"><strong>下载 Intel 版</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/JOEWONGAUDIO/ProxySwitch-macOS/releases/tag/v3.1.1">版本说明</a> &nbsp;·&nbsp;
   <a href="README.md">English</a>
 </p>
 
 Proxy Switch 使用 SwiftUI 开发，支持 HTTP、HTTPS 和 SOCKS 代理，也能在没有代理的情况下单独管理 IPv4 静态路由。可在「设置」中选择 13 种界面语言、深浅色外观、登录自启和启动时最小化。
 
-**3.1 新增 TUN 模式**，主窗口和菜单栏都能直接开关。按钮、开关和选中状态沿用 Windows 版的亮蓝配色。
+**3.1.1 修复了登录启动开关的显示问题。** macOS 确认变更后，「登录系统后自动启动程序」会立即更新，无需再点击「启动时最小化到任务栏」。如果需要额外批准，可从提示进入「系统设置」。返回应用后，开关会重新读取系统状态。
 
 ## 安装与升级
 
 在苹果菜单的「关于本机」中查看芯片或处理器，下载对应的 DMG。升级前先从菜单栏选择「退出」，再打开 DMG，将 **Proxy Switch** 拖入「应用程序」。已有代理和静态路由配置会保留。
 
-本版使用临时签名（ad hoc），未经 Apple 公证，macOS 可能阻止首次打开。请从本仓库的发布页下载，可用 `shasum -a 256 文件名.dmg` 对照 [SHA-256 校验文件](https://github.com/JOEWONGAUDIO/ProxySwitch-macOS/releases/download/v3.1/SHA256SUMS-3.1.txt)。
+本版使用临时签名（ad hoc），未经 Apple 公证，macOS 可能阻止首次打开。请从本仓库的发布页下载，可用 `shasum -a 256 文件名.dmg` 对照 [SHA-256 校验文件](https://github.com/JOEWONGAUDIO/ProxySwitch-macOS/releases/download/v3.1.1/SHA256SUMS-3.1.1.txt)。
 
 ## 代理配置与 TUN 模式
 
