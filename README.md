@@ -4,33 +4,42 @@
 
 <h1 align="center">Proxy Switch for macOS</h1>
 
-Switch proxies from the menu bar, use TUN for apps that ignore the system proxy, and route specific networks through a local gateway. Version 3.1 brings the bright blue controls from Proxy Switch for Windows to native SwiftUI on macOS.
+<p align="center">
+  Switch proxy profiles from the menu bar, use TUN for apps that ignore the system proxy, and send traffic for a specific network through a local gateway.
+</p>
 
-![Proxy Switch for macOS, showing TUN mode beside Add Proxy](docs/screenshots/macos.png)
+<p align="center">
+  <strong>macOS 13+ · v3.1</strong> &nbsp;·&nbsp;
+  <a href="https://github.com/JOEWONGAUDIO/ProxySwitch-macOS/releases/download/v3.1/Proxy-Switch-3.1-macOS-arm64.dmg"><strong>Download for Apple silicon</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/JOEWONGAUDIO/ProxySwitch-macOS/releases/download/v3.1/Proxy-Switch-3.1-macOS-x86_64.dmg"><strong>Download for Intel</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/JOEWONGAUDIO/ProxySwitch-macOS/releases/tag/v3.1">Release notes</a> &nbsp;·&nbsp;
+  <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-*Screenshots show the SwiftUI views on macOS 26.7.3 with example profiles and simulated TUN and route states.*
+<p align="center">
+  <img src="docs/screenshots/macos.png" width="760" alt="Proxy Switch 3.1 on macOS with the Office system proxy selected and the TUN switch off beside Add Proxy">
+</p>
 
-## Features
+Proxy Switch is a native SwiftUI app for HTTP, HTTPS and SOCKS profiles. It also manages [static IPv4 routes](#static-routes) independently of your proxy settings. Version 3.1 adds [TUN mode](#tun-mode) and bright blue controls in both light and dark appearances. The screenshots show the installed macOS app in Simplified Chinese, one of 13 supported languages.
 
-- Independent static IPv4 routes with live status, multi-selection, JSON import and export, and optional restoration reminders.
-- Named profiles for HTTP, HTTPS, and SOCKS, with optional authentication.
-- Optional TUN mode for public IPv4 and global unicast IPv6 connections.
-- A **Direct (turn off proxy)** action that stops TUN and turns off manual proxy settings, automatic configuration, and proxy discovery for the active network service.
-- A menu bar icon that reflects the system proxy status and lets you switch profiles.
-- Finder-style sidebar material, with Liquid Glass on macOS 26.
-- Light, Dark, and Follow System appearances, plus 13 interface languages. Language changes apply when confirmed.
-- Optional launch at login and start minimized.
+## Get started
 
-## Install
+1. Choose the DMG for your Mac. Under **Apple menu → About This Mac**, check whether you have an Apple chip or an Intel processor. If upgrading, quit the previous version from the menu bar first.
+2. Open the DMG and drag **Proxy Switch** into **Applications**. Saved profiles and static routes are preserved. The 3.1 builds are ad hoc signed and have not been notarized by Apple. macOS may display a security warning. [SHA-256 checksums](https://github.com/JOEWONGAUDIO/ProxySwitch-macOS/releases/download/v3.1/SHA256SUMS-3.1.txt) are available for both downloads.
+3. Click **Add Proxy** and enter your server’s IPv4 address, port, supported protocols and optional credentials. Select a profile in the main window or menu bar to use it for the active network service.
+4. Choose **Direct (turn off proxy)** to stop TUN and disable manual proxies, automatic configuration and proxy discovery for that network service. Static routes stay in place.
 
-Choose the **Intel (x86_64)** or **Apple Silicon (arm64)** DMG for your Mac running macOS 13 or later. Quit an older copy from the menu bar, then drag **Proxy Switch** into **Applications**. Existing proxy and route profiles are preserved. macOS may request permission when proxy settings change.
+Open **Settings** to change the language or appearance, launch at login or start minimized.
 
 ## TUN mode
 
-1. In **Proxy Profiles**, select a working proxy. Use **Add Proxy** to save the server’s IPv4 address, port and protocols if needed.
+1. In **Proxy Profiles**, select a working proxy. The screenshot above shows the system proxy active with TUN off.
 2. Turn on **TUN mode** beside **Add Proxy** or in the menu bar. Approve the macOS administrator prompt. Cancelling leaves your system proxy unchanged.
 3. Wait for **TUN enabled**. Apps using the system proxy keep using it. The tunnel handles additional public connections, including connections from other users on this Mac. Switching profiles reconnects the tunnel and may interrupt open connections.
 4. Turn off TUN to keep using just the system proxy. **Direct (turn off proxy)** turns both off. Closing the window keeps TUN running in the menu bar. Quitting stops TUN and leaves the system proxy as configured. TUN starts off at each launch.
+
+<details>
+<summary>Traffic coverage, troubleshooting and permissions</summary>
 
 ### What goes through the tunnel
 
@@ -46,19 +55,23 @@ The UI runs as your normal user. macOS authorizes a temporary session helper. No
 
 The package includes [sing-box 1.14.12](https://github.com/SagerNet/sing-box/releases/tag/v1.14.12) as a separate process. See the [third-party notices](third_party/THIRD-PARTY-NOTICES.txt) for license and source details.
 
+</details>
+
 ## Static routes
 
 Select **Static Routes** beside **Proxy Profiles** at the top of the main window, or choose **Static Routes** in the menu bar. Changing proxies, including **Direct (turn off proxy)**, leaves static routes alone.
 
-![Static Routes with per-route switches and recovery options](docs/screenshots/routes.png)
+<p align="center">
+  <img src="docs/screenshots/routes.png" width="760" alt="Static Routes on macOS with 192.168.27.0/24 enabled through 192.168.2.2 and checks selected for launch and wake">
+</p>
 
 1. Click **Add Route**. Optionally give it a name.
 2. Enter a destination network and prefix length separately or paste a CIDR into **Destination**. For a single host, use /32.
-3. Enter a reachable IPv4 gateway. Review the destination, gateway and subnet mask in the preview.
+3. Enter the IPv4 address of a router on your current LAN that can reach the destination. If the other router connects through its WAN port, use the IP address assigned to that port on your LAN. Review the destination, gateway and subnet mask in the preview.
 4. Choose **Save** to keep the profile without changing the system or **Save and Enable** to request activation. If you cancel authorization, the saved profile remains available.
 
 <p align="center">
-  <img src="docs/screenshots/route-editor.png" width="498" alt="Route editor with a destination network, prefix length, gateway and subnet mask preview">
+  <img src="docs/screenshots/route-editor.png" width="498" alt="Add Route preview for a second network, 192.168.50.0/24, through gateway 192.168.2.2">
 </p>
 
 Use the switch on a row, or select several rows with Command or Shift and click **Enable** or **Disable**. Click the pencil to edit or the trash icon to delete. Disable a managed route first.
@@ -115,4 +128,4 @@ The build downloads and verifies pinned inputs, then caches them in `build/runti
 
 The build produces separate Intel and Apple Silicon apps in `build/native/macos/`. The packaging script uses Finder to lay out the DMG and writes both images to `dist/`. Distribute the accompanying `sing-box-1.14.12-source.zip` alongside the DMGs. Pass `x86_64` or `arm64` to either script to select a single architecture.
 
-The default build uses ad hoc signing. Public distribution requires Developer ID signing and notarization.
+The build scripts use ad hoc signing. For a notarized build, sign the helper with Developer ID before generating its runtime hash, then sign and notarize the app and its distribution image.
