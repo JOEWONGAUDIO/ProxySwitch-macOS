@@ -182,6 +182,7 @@ private func commands() throws {
         try tunUpstreamTests()
         try tunPolicyTests()
         try tunSessionTests()
+        try await loginItemTests()
         try await lifecycle()
         let live = try RouteTable.read()
         print("PASS read-only macOS snapshot. Example state:", live.state(SavedRoute(rule: example)))

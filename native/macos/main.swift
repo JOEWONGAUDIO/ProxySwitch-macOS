@@ -1,5 +1,4 @@
 import SwiftUI
-import ServiceManagement
 import SystemConfiguration
 
 private let configFile = URL.applicationSupportDirectory
@@ -368,6 +367,7 @@ struct MainView: View {
     @ObservedObject var routes: RouteModel
     @ObservedObject var model: Model
     @State private var editor: Profile?
+    @StateObject private var loginItem = LoginItemModel()
     @State private var settings = false
     @State private var selectedLanguage = "system"
     @State private var removal: Profile?
@@ -423,14 +423,7 @@ struct MainView: View {
         .sheet(isPresented: $settings) {
             VStack(alignment: .leading, spacing: 16) {
                 Text(tr("设置")).font(.title2.bold())
-                Toggle(tr("登录系统后自动启动程序"), isOn: Binding(
-                    get: { SMAppService.mainApp.status == .enabled },
-                    set: { value in
-                        do {
-                            if value { try SMAppService.mainApp.register() }
-                            else { try SMAppService.mainApp.unregister() }
-                        } catch { model.error = error.localizedDescription }
-                    }))
+                LoginItemToggle(model: loginItem)
                 Toggle(tr("启动时最小化到任务栏"), isOn: Binding(
                     get: { model.store.settings?.startMinimized == true },
                     set: { value in
